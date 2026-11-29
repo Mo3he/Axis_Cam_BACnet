@@ -22,6 +22,7 @@
 #include "bindings.h"
 #include "cJSON.h"
 #include "objects_config.h"
+#include "param_lines.h"
 
 #define APP_NAME "BACnet_Server"
 #define APP_DIR "/usr/local/packages/" APP_NAME
@@ -328,6 +329,11 @@ static bool apply_settings_body(const char *body, char *error, size_t error_size
             continue;
         gchar *name = url_decode(*pair, (gsize)(separator - *pair));
         gchar *value = url_decode(separator + 1, strlen(separator + 1));
+        gchar *clean = param_lines_clean(value);
+        if (clean) {
+            g_free(value);
+            value = clean;
+        }
         if (!find_parameter(name)) {
             snprintf(error, error_size, "unknown setting %s", name);
             ok = false;
@@ -552,6 +558,7 @@ int main(void) {
         g_clear_error(&error);
         return EXIT_FAILURE;
     }
+    param_lines_watch(parameter_handle);
     for (gsize i = 0; i < G_N_ELEMENTS(parameters); i++) {
         load_parameter(&parameters[i]);
         if (!ax_parameter_register_callback(parameter_handle, parameters[i].name, on_parameter_changed, NULL,
