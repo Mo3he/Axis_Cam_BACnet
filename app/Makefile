@@ -1,5 +1,5 @@
 PROG = BACnet_Server
-SRCS = main.c bacnet_device.c bindings.c objects_config.c cJSON.c
+SRCS = main.c bacnet_device.c bindings.c objects_config.c cJSON.c param_lines.c
 PKGS = axparameter axevent glib-2.0 gio-2.0 libcurl
 
 BACNET_STACK ?= /opt/bacnet-stack
