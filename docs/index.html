@@ -323,7 +323,7 @@
           </div>
           <table class="compat">
             <tr><th>AXIS OS</th><td>11.11 to 13</td></tr>
-            <tr><th>Processor</th><td>AARCH64 (tested on AXIS OS 12.11 and 13.0) &middot; ARMv7 (built, not yet tested on a device)</td></tr>
+            <tr><th>Processor</th><td>AARCH64 and ARMv7, both tested on devices</td></tr>
             <tr><th>BACnet</th><td>BACnet/IP, BACnet Smart Sensor (B-SS) profile, protocol revision 28</td></tr>
             <tr><th>Status</th><td>Beta</td></tr>
           </table>
@@ -358,7 +358,7 @@
           <details><summary>Can the BMS control the camera?</summary><p>No. This version is read-only: the BMS can read values and subscribe to changes, but it can't write anything.</p></details>
           <details><summary>Does the BMS need to be on the same network?</summary><p>Yes, on the same subnet, or with a BACnet broadcast management device (BBMD) on the network. Foreign device registration isn't supported yet.</p></details>
           <details><summary>Is it BTL certified?</summary><p>No. It's a beta built on the open-source bacnet-stack, and it uses that project's default vendor ID. Some projects require certification or a vendor ID of your own, which this beta doesn't provide.</p></details>
-          <details><summary>Which devices has it been tested on?</summary><p>An AXIS P3288-LV camera on AXIS OS 12.11 and an AXIS D6310 Air Quality Sensor on AXIS OS 13.0, using standard BACnet tools.</p></details>
+          <details><summary>Which devices has it been tested on?</summary><p>It passed device tests on an AXIS P7304 Video Encoder (AXIS OS 11.11), an AXIS P3288-LV camera (12.11), an AXIS D6310 Air Quality Sensor (13.0) and an AXIS M3098-LV camera (13.0). The P3288-LV and D6310 were also checked with standard BACnet tools.</p></details>
           <details><summary>How can I help?</summary><p>If you try it with a building management system, please share how it went in the <a href="https://github.com/Mo3he/Axis_Cam_BACnet/issues" target="_blank" rel="noopener">issues on GitHub</a>. Feedback from real installations is very welcome.</p></details>
         </div>
       </div>
