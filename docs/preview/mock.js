@@ -9,7 +9,7 @@
 (() => {
   "use strict";
 
-  const IDENTITY = { model: "AXIS D6310", serial: "B8A44F7E2A15", version: "0.1.2", address: "192.168.0.90" };
+  const IDENTITY = { model: "AXIS D6310", serial: "B8A44F7E2A15", version: "0.1.3", address: "192.168.0.90" };
   const MAX_INSTANCE = 4194302;
 
   const params = {
