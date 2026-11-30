@@ -1,0 +1,45 @@
+--- a/ports/linux/bip-init.c
++++ b/ports/linux/bip-init.c
+@@ -11,6 +11,7 @@
+ #include <net/if.h>
+ #include <sys/socket.h>
+ #include <sys/ioctl.h>
++#include <ifaddrs.h>
+ #include <linux/netlink.h>
+ #include <linux/rtnetlink.h>
+ #include <sys/types.h>
+@@ -899,6 +900,34 @@
+     } else {
+         BIP_Netmask.s_addr = netmask.s_addr;
+     }
++    /* An interface whose first IPv4 address is link-local (169.254/16, such
++       as zeroconf next to DHCP) would put BACnet/IP on that address, where
++       the LAN cannot reach it. Prefer a routable address of the interface. */
++    if ((ntohl(local_address.s_addr) & 0xFFFF0000UL) == 0xA9FE0000UL) {
++        struct ifaddrs *ifas, *ifa;
++        size_t n = strlen(ifname);
++        if (getifaddrs(&ifas) == 0) {
++            for (ifa = ifas; ifa; ifa = ifa->ifa_next) {
++                struct in_addr a;
++                if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != AF_INET ||
++                    !ifa->ifa_netmask || strncmp(ifa->ifa_name, ifname, n) != 0 ||
++                    (ifa->ifa_name[n] != '\0' && ifa->ifa_name[n] != ':')) {
++                    continue;
++                }
++                a = ((struct sockaddr_in *)ifa->ifa_addr)->sin_addr;
++                if ((ntohl(a.s_addr) & 0xFFFF0000UL) == 0xA9FE0000UL) {
++                    continue;
++                }
++                local_address = a;
++                netmask = ((struct sockaddr_in *)ifa->ifa_netmask)->sin_addr;
++                BIP_Address.s_addr = local_address.s_addr;
++                BIP_Netmask.s_addr = netmask.s_addr;
++                rv = 0;
++                break;
++            }
++            freeifaddrs(ifas);
++        }
++    }
+     /* setup local broadcast address */
+ #ifdef BACNET_IP_BROADCAST_USE_CLASSADDR
+     long broadcast_address;

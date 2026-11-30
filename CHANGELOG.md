@@ -2,6 +2,10 @@
 
 ## 0.1.3 - 2026-11-29
 
+- Answers BACnet/IP on cameras with a link-local address: when the network
+  interface listed its zeroconf address (169.254.x.x) first, as on an AXIS
+  P7304, the BACnet device was bound to that address and no BACnet client on
+  the LAN could reach it. It now uses the interface's routable address.
 - Starts on AXIS OS 11.11 again: the app used an event API that only exists
   from AXIS OS 12 and stopped at start with "undefined symbol". On OS 11 it now
   falls back to the older API.

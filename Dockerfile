@@ -12,18 +12,23 @@ ARG SDK=acap-native-sdk
 FROM ${SDK_REPO}/${SDK}:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION} AS package
 ARG ARCH
 
-# bacnet-stack is built unmodified as a static BACnet/IP library: no BBMD
-# (see docs/PICS.md). Its Makefile hardcodes gcc, so pass the SDK toolchain.
+# bacnet-stack is built as a static BACnet/IP library: no BBMD (see
+# docs/PICS.md). Its Makefile hardcodes gcc, so pass the SDK toolchain.
+# patches/bacnet-stack-link-local.patch: an interface whose first IPv4
+# address is link-local (zeroconf next to DHCP, as on an AXIS P7304) put
+# BACnet/IP on 169.254.x.x, unreachable from the LAN; use the routable one.
 # renovate: datasource=github-tags depName=bacnet-stack/bacnet-stack extractVersion=^bacnet-stack-(?<version>.+)$
 ARG BACNET_STACK_VERSION=1.7.0
 ARG BACNET_STACK_SHA256=9ebd5db0f1850be575849011e50c8a9750d2827a1e40cba89836c006d12e2629
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY patches /tmp/patches
 RUN mkdir -p /opt/bacnet-stack && \
     curl -fsSL -o /tmp/bacnet-stack.tar.gz \
         "https://github.com/bacnet-stack/bacnet-stack/archive/refs/tags/bacnet-stack-${BACNET_STACK_VERSION}.tar.gz" && \
     echo "${BACNET_STACK_SHA256}  /tmp/bacnet-stack.tar.gz" | sha256sum -c - && \
     tar -xzf /tmp/bacnet-stack.tar.gz --strip-components=1 -C /opt/bacnet-stack && \
     rm /tmp/bacnet-stack.tar.gz && \
+    patch -d /opt/bacnet-stack -p1 </tmp/patches/bacnet-stack-link-local.patch && \
     . /opt/axis/acapsdk/environment-setup* && \
     make -s -C /opt/bacnet-stack/apps lib BACDL=bip BBMD=none BACNET_PORT=linux CC="$CC" AR="$AR" >/dev/null
 
