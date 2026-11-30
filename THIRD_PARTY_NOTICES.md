@@ -8,8 +8,10 @@ license texts ship inside every package as `THIRD_PARTY_LICENSES.txt`
 ## bacnet-stack
 
 - Project: <https://github.com/bacnet-stack/bacnet-stack>
-- Version: 1.7.0, built unmodified from the release tarball and statically
-  linked (see `Dockerfile`; the tarball is checked against a pinned SHA-256).
+- Version: 1.7.0, built from the release tarball (checked against a pinned
+  SHA-256) with one change, `patches/bacnet-stack-link-local.patch` to
+  `ports/linux/bip-init.c` (same license as that file), and statically linked
+  (see `Dockerfile`).
 - Licenses, as stated by the SPDX identifier in each linked source file:
   - `GPL-2.0-or-later WITH GCC-exception-2.0`: protocol encoding, data link and
     transaction handling. The exception gives unlimited permission to link
