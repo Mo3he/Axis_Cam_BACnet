@@ -18,7 +18,7 @@ used under the licenses below.
    The complete source is available at the address above, tag
    bacnet-stack-1.7.0.
 
-2. cJSON 1.7.18, https://github.com/DaveGamble/cJSON
+2. cJSON 1.7.19, https://github.com/DaveGamble/cJSON
    MIT license (section E).
 
 BACnet is a registered trademark of ASHRAE.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update the bundled cJSON to 1.7.19 (hardening fixes from upstream).
+
 ## 0.1.3 - 2026-11-29
 
 - Answers BACnet/IP on cameras with a link-local address: when the network

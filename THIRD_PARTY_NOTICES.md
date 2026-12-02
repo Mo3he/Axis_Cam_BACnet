@@ -26,7 +26,7 @@ license texts ship inside every package as `THIRD_PARTY_LICENSES.txt`
 ## cJSON
 
 - Project: <https://github.com/DaveGamble/cJSON>
-- Version: 1.7.18 (`app/cJSON.c`, `app/cJSON.h`).
+- Version: 1.7.19 (`app/cJSON.c`, `app/cJSON.h`).
 - License: `MIT`.
 
 ## Axis ACAP Native SDK
