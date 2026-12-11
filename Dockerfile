@@ -9,7 +9,7 @@ ARG UBUNTU_VERSION=24.04
 ARG SDK_REPO=axisecp
 ARG SDK=acap-native-sdk
 
-FROM ${SDK_REPO}/${SDK}:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION} AS package
+FROM $SDK_REPO/$SDK:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION AS package
 ARG ARCH
 
 # bacnet-stack is built as a static BACnet/IP library: no BBMD (see
@@ -24,8 +24,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY patches /tmp/patches
 RUN mkdir -p /opt/bacnet-stack && \
     curl -fsSL -o /tmp/bacnet-stack.tar.gz \
-        "https://github.com/bacnet-stack/bacnet-stack/archive/refs/tags/bacnet-stack-${BACNET_STACK_VERSION}.tar.gz" && \
-    echo "${BACNET_STACK_SHA256}  /tmp/bacnet-stack.tar.gz" | sha256sum -c - && \
+        "https://github.com/bacnet-stack/bacnet-stack/archive/refs/tags/bacnet-stack-$BACNET_STACK_VERSION.tar.gz" && \
+    echo "$BACNET_STACK_SHA256  /tmp/bacnet-stack.tar.gz" | sha256sum -c - && \
     tar -xzf /tmp/bacnet-stack.tar.gz --strip-components=1 -C /opt/bacnet-stack && \
     rm /tmp/bacnet-stack.tar.gz && \
     patch -d /opt/bacnet-stack -p1 </tmp/patches/bacnet-stack-link-local.patch && \
@@ -34,21 +34,21 @@ RUN mkdir -p /opt/bacnet-stack && \
 
 # Vendor identifier and name reported by the Device object (docs/PICS.md).
 ARG BACNET_VENDOR_ID=260
-ARG BACNET_VENDOR_NAME="BACnet Stack at SourceForge"
-RUN case "${BACNET_VENDOR_ID}" in ''|*[!0-9]*) echo "BACNET_VENDOR_ID must be a number" >&2; exit 1 ;; esac && \
-    [ "${BACNET_VENDOR_ID}" -le 65535 ] || { echo "BACNET_VENDOR_ID must be 0 to 65535" >&2; exit 1; }
+ARG BACNET_VENDOR_NAME='BACnet Stack at SourceForge'
+RUN case "$BACNET_VENDOR_ID" in ''|*[!0-9]*) echo 'BACNET_VENDOR_ID must be a number' >&2; exit 1 ;; esac && \
+    [ "$BACNET_VENDOR_ID" -le 65535 ] || { echo 'BACNET_VENDOR_ID must be 0 to 65535' >&2; exit 1; }
 
 COPY app /opt/app/
 COPY LICENSE /opt/app/LICENSE
 WORKDIR /opt/app
-RUN sed -i "s/\"BUILDARCH\"/\"${ARCH}\"/" manifest.json && \
+RUN sed -i "s/\"BUILDARCH\"/\"$ARCH\"/" manifest.json && \
     find . -name .DS_Store -delete && \
     # The camera shows only the package's LICENSE, so the third-party
     # licenses go into it, after the app's own license.
     { printf '\n\n==== Third-party software in this package ====\n\n'; \
       cat THIRD_PARTY_LICENSES.txt; } >> LICENSE && rm THIRD_PARTY_LICENSES.txt && \
     . /opt/axis/acapsdk/environment-setup* && \
-    BACNET_VENDOR_ID="${BACNET_VENDOR_ID}" BACNET_VENDOR_NAME="${BACNET_VENDOR_NAME}" \
+    BACNET_VENDOR_ID="$BACNET_VENDOR_ID" BACNET_VENDOR_NAME="$BACNET_VENDOR_NAME" \
         acap-build ./
 
 FROM scratch

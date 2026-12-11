@@ -224,7 +224,7 @@ ARCHES=aarch64 ./build.sh  # a single architecture
 The BACnet vendor identifier and name are build settings:
 
 ```sh
-BACNET_VENDOR_ID=1234 BACNET_VENDOR_NAME="Example Corp" ./build.sh
+BACNET_VENDOR_ID=1234 BACNET_VENDOR_NAME='Example Corp' ./build.sh
 ```
 
 ### Tests

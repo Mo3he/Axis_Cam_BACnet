@@ -11,7 +11,7 @@ set -eu
 
 REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 RUNTIME=${RUNTIME:-}
-ARCHES=${ARCHES:-"aarch64 armv7hf"}
+ARCHES=${ARCHES:-'aarch64 armv7hf'}
 
 if [ -z "$RUNTIME" ]; then
 	if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
@@ -21,7 +21,7 @@ if [ -z "$RUNTIME" ]; then
 	elif command -v docker >/dev/null 2>&1; then
 		RUNTIME=docker
 	else
-		echo "Error: neither Docker nor Podman is available" >&2
+		echo 'Error: neither Docker nor Podman is available' >&2
 		exit 1
 	fi
 fi
@@ -32,9 +32,9 @@ find "$REPO_ROOT/releases" -maxdepth 1 -type f -name '*.eap' ! -name 'signed_*' 
 
 build_arch() {
 	arch=$1
-	tag=$(echo "BACnet_Server-${arch}" | tr '[:upper:]' '[:lower:]')
-	output_dir="$REPO_ROOT/.build/${arch}"
-	echo "==> Building ${arch} with ${RUNTIME}"
+	tag=$(echo "BACnet_Server-$arch" | tr '[:upper:]' '[:lower:]')
+	output_dir="$REPO_ROOT/.build/$arch"
+	echo "==> Building $arch with $RUNTIME"
 	rm -rf "$output_dir"
 	mkdir -p "$output_dir"
 	container=''
@@ -49,9 +49,9 @@ build_arch() {
 	"$RUNTIME" cp "$container:/opt/app/." "$output_dir/"
 	"$RUNTIME" rm "$container" >/dev/null
 	container=''
-	package_count=$(find "$output_dir" -type f -name "*_${arch}.eap" | wc -l | tr -d '[:space:]')
+	package_count=$(find "$output_dir" -type f -name "*_$arch.eap" | wc -l | tr -d '[:space:]')
 	if [ "$package_count" -ne 1 ]; then
-		echo "Error: expected one ${arch} package in ${output_dir}, found ${package_count}" >&2
+		echo "Error: expected one $arch package in $output_dir, found $package_count" >&2
 		return 1
 	fi
 }
