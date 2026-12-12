@@ -18,8 +18,8 @@ ARG ARCH
 # address is link-local (zeroconf next to DHCP, as on an AXIS P7304) put
 # BACnet/IP on 169.254.x.x, unreachable from the LAN; use the routable one.
 # renovate: datasource=github-tags depName=bacnet-stack/bacnet-stack extractVersion=^bacnet-stack-(?<version>.+)$
-ARG BACNET_STACK_VERSION=1.7.0
-ARG BACNET_STACK_SHA256=9ebd5db0f1850be575849011e50c8a9750d2827a1e40cba89836c006d12e2629
+ARG BACNET_STACK_VERSION=1.8.0
+ARG BACNET_STACK_SHA256=3c80abf1a7ca8edc787335353c974fae2245dab46628113f4b65600738648577
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY patches /tmp/patches
 RUN mkdir -p /opt/bacnet-stack && \

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 - 2026-12-12
 
+- Update to upstream 1.8.0.
 - Update the bundled cJSON to 1.7.19 (hardening fixes from upstream).
 
 ## 0.1.3 - 2026-11-29
