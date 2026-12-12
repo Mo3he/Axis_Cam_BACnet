@@ -3,13 +3,29 @@
   "friendlyName": "BACnet Server",
   "versionPolicy": "patch",
   "upstream": {
-    "type": "none",
-    "note": "bacnet-stack is pinned in the Dockerfile and updated by Renovate. Releases are cut manually with workflow_dispatch."
+    "type": "github-tag",
+    "repo": "bacnet-stack/bacnet-stack",
+    "tagPattern": "^bacnet-stack-[0-9]+\\.[0-9]+\\.[0-9]+$",
+    "strip": "bacnet-stack-",
+    "name": "bacnet-stack",
+    "changesUrl": "https://github.com/bacnet-stack/bacnet-stack/releases/tag/bacnet-stack-${UPSTREAM}",
+    "note": "Stable bacnet-stack tags bump the ACAP patch version and refresh both Dockerfile pins."
   },
   "build": {
     "command": "./build.sh",
     "env": {}
   },
+  "pins": [
+    {
+      "file": "Dockerfile",
+      "arg": "BACNET_STACK_VERSION"
+    },
+    {
+      "file": "Dockerfile",
+      "arg": "BACNET_STACK_SHA256",
+      "sha256Url": "https://github.com/bacnet-stack/bacnet-stack/archive/refs/tags/bacnet-stack-${VERSION}.tar.gz"
+    }
+  ],
   "signing": {
     "skip": []
   }

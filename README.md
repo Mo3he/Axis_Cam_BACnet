@@ -231,11 +231,17 @@ BACNET_VENDOR_ID=1234 BACNET_VENDOR_NAME='Example Corp' ./build.sh
 
 `tests/run.sh` builds and runs the host unit tests for the object declarations
 and value conversion, with AddressSanitizer and UBSan.
+`python3 tests/version_test.py` checks draft version detection and upstream
+pin updates offline.
 
 ### CI
 
-Every push builds both architectures and uploads the packages as workflow
-artifacts. Pushing a `v*` tag creates a release with the packages attached.
+The scheduled Build workflow polls stable `bacnet-stack-X.Y.Z` tags. A new
+upstream version bumps the ACAP patch version, refreshes the source version and
+checksum pins, and builds both architectures before cutting an unsigned draft.
+Run Build manually with an empty `version` to resolve upstream, or set `version`
+and/or `force` to request a particular release or rebuild. Signing and publishing
+remain manual.
 
 ## Links
 
