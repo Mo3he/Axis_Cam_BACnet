@@ -44,16 +44,7 @@ as standard BACnet objects. Built on
 
 The app runs as the unprivileged `sdk` user. It does not require root access.
 
-### Tested on
-
-Device tests of v0.1.3 (2026-11-30) on real cameras:
-
-| Device | AXIS OS | Architecture | Result |
-|---|---|---|---|
-| AXIS P7304 Video Encoder | 11.11.238 | armv7hf | passed |
-| AXIS P3288-LV Dome Camera | 12.11.77 | aarch64 | passed |
-| AXIS D6310 Air Quality Sensor | 13.0.114 | aarch64 | passed |
-| AXIS M3098-LV Dome Camera | 13.0.114 | aarch64 | passed |
+Tested on AXIS OS 11.11, 12.11 and 13.
 
 ## Installation
 
@@ -181,8 +172,7 @@ Profile BACnet Smart Sensor (B-SS) with DS-RP-B, DS-RPM-B, DS-COV-B, DM-DDB-B
 and DM-DOB-B, protocol revision 28, BACnet/IP only. The full draft PICS is in
 [docs/PICS.md](docs/PICS.md).
 
-Tested on an AXIS P3288-LV (AXIS OS 12.11.77) with the bacnet-stack
-command-line tools and with bacpypes3:
+Tested with the bacnet-stack command-line tools and with bacpypes3:
 
 - discovery with Who-Is, and reading every property of the Device, Analog,
   Binary and Multi-state Value objects;
@@ -191,9 +181,9 @@ command-line tools and with bacpypes3:
 - Database_Revision unchanged across a restart and increased by configuration
   changes.
 
-Also tested on an AXIS D6310 Air Quality Sensor (AXIS OS 13.0.114) with the
-example above: all 16 objects read with the correct units, and COV
-notifications followed the CO2 and temperature readings.
+The air quality sensor example above was also tested: all 16 objects read with
+the correct units, and COV notifications followed the CO2 and temperature
+readings.
 
 ## Limitations
 
