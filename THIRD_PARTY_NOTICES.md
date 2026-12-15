@@ -8,7 +8,7 @@ license texts ship inside every package as `THIRD_PARTY_LICENSES.txt`
 ## bacnet-stack
 
 - Project: <https://github.com/bacnet-stack/bacnet-stack>
-- Version: 1.7.0, built from the release tarball (checked against a pinned
+- Version: 1.8.0, built from the release tarball (checked against a pinned
   SHA-256) with one change, `patches/bacnet-stack-link-local.patch` to
   `ports/linux/bip-init.c` (same license as that file), and statically linked
   (see `Dockerfile`).

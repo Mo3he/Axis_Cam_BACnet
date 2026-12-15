@@ -4,7 +4,7 @@ The BACnet Server app code is licensed under the BSD 3-Clause License (see
 LICENSE). The app binary also contains the following third-party software,
 used under the licenses below.
 
-1. bacnet-stack 1.7.0, https://github.com/bacnet-stack/bacnet-stack
+1. bacnet-stack 1.8.0, https://github.com/bacnet-stack/bacnet-stack
    Built unmodified from the release tarball and statically linked. Each
    source file states its license with an SPDX identifier:
    - GPL-2.0-or-later WITH GCC-exception-2.0: protocol encoding, data link
@@ -16,7 +16,7 @@ used under the licenses below.
    - CC-PDDC (public domain): days.c, dst.c and color_rgb.c in
      src/bacnet/basic/sys. No conditions apply.
    The complete source is available at the address above, tag
-   bacnet-stack-1.7.0.
+   bacnet-stack-1.8.0.
 
 2. cJSON 1.7.19, https://github.com/DaveGamble/cJSON
    MIT license (section E).

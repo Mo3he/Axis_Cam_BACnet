@@ -10,7 +10,7 @@ objects or services the app supports.
 | Product model number | the camera's model, reported in Model_Name |
 | Application software version | the ACAP version, reported in Application_Software_Version |
 | Firmware revision | the AXIS OS version, reported in Firmware_Revision |
-| BACnet protocol revision | 28 (bacnet-stack 1.7.0) |
+| BACnet protocol revision | 28 (bacnet-stack 1.8.0) |
 | Vendor name and identifier | build settings `BACNET_VENDOR_NAME` and `BACNET_VENDOR_ID`, default "BACnet Stack at SourceForge", 260 (the library default). A released product needs its own vendor identifier from ASHRAE. |
 | Product description | Exposes events from an Axis network camera (I/O, tamper, analytics, storage and other device events) as read-only BACnet values over BACnet/IP. |
 
