@@ -18,6 +18,9 @@
 typedef struct {
     uint32_t instance;
     uint16_t port;
+    uint8_t bbmd_address[4]; /* used when bbmd_port is not 0 */
+    uint16_t bbmd_port;      /* 0: not a foreign device */
+    uint16_t bbmd_lifetime;  /* seconds */
     uint32_t database_revision;
     char name[DEVICE_NAME_MAX_LEN + 1];
     char location[DEVICE_TEXT_MAX_LEN + 1];
@@ -53,5 +56,8 @@ void bacnet_device_value_text(const ObjectConfig *object, char *out, size_t out_
 
 /* IPv4 address the device answers on, as text, or "" when not running. */
 void bacnet_device_address(char *out, size_t out_size);
+
+/* State of the registration with the BBMD, see foreign_device.h. */
+const char *bacnet_device_bbmd_state(void);
 
 #endif

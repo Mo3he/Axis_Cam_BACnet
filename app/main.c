@@ -21,6 +21,7 @@
 #include "bacnet_device.h"
 #include "bindings.h"
 #include "cJSON.h"
+#include "foreign_device.h"
 #include "objects_config.h"
 #include "param_lines.h"
 
@@ -32,6 +33,7 @@
 #define MAX_REQUEST (256 * 1024)
 #define RESTART_DELAY_MS 500
 #define DEFAULT_UDP_PORT 47808
+#define DEFAULT_BBMD_LIFETIME 300
 
 typedef struct {
     const char *name;
@@ -43,6 +45,7 @@ typedef struct {
 static Parameter parameters[] = {
     {"Enabled", "no", NULL},   {"DeviceInstance", "", NULL}, {"DeviceName", "", NULL},
     {"UdpPort", "47808", NULL}, {"Location", "", NULL},       {"Description", "", NULL},
+    {"BBMDAddress", "", NULL}, {"BBMDPort", "47808", NULL},  {"BBMDLifetime", "300", NULL},
 };
 
 static AXParameter *parameter_handle;
@@ -72,6 +75,14 @@ static const char *parameter_value(const char *name) {
     if (!parameter)
         return "";
     return parameter->value ? parameter->value : parameter->fallback;
+}
+
+/* An upgrade in place does not always register parameters that are new in the
+ * manifest, and saving them then fails. Adding one that exists does nothing. */
+static void ensure_parameter(const char *name, const char *type) {
+    GError *error = NULL;
+    ax_parameter_add(parameter_handle, name, find_parameter(name)->fallback, type, &error);
+    g_clear_error(&error);
 }
 
 static void load_parameter(Parameter *parameter) {
@@ -138,6 +149,14 @@ static void resolve_settings(DeviceSettings *out) {
                                                                                         : auto_instance();
     out->port = parse_uint(parameter_value("UdpPort"), 1024, 65535, &number) ? (uint16_t)number
                                                                                : DEFAULT_UDP_PORT;
+    if (parse_host_ipv4(parameter_value("BBMDAddress"), out->bbmd_address)) {
+        out->bbmd_port = parse_uint(parameter_value("BBMDPort"), 1, 65535, &number) ? (uint16_t)number
+                                                                                   : DEFAULT_UDP_PORT;
+        out->bbmd_lifetime =
+            parse_uint(parameter_value("BBMDLifetime"), BBMD_LIFETIME_MIN, BBMD_LIFETIME_MAX, &number)
+                ? (uint16_t)number
+                : DEFAULT_BBMD_LIFETIME;
+    }
     if (*parameter_value("DeviceName"))
         snprintf(out->name, sizeof(out->name), "%s", parameter_value("DeviceName"));
     else
@@ -210,6 +229,9 @@ static void start_device(void) {
         syslog(LOG_INFO, "BACnet device disabled");
         return;
     }
+    /* param.cgi does not check the value as the settings API does. */
+    if (*parameter_value("BBMDAddress") && !effective.bbmd_port)
+        syslog(LOG_ERR, "BBMDAddress is not the IPv4 address of a host; not registering with a BBMD");
     if (!bacnet_device_start(&effective, &active_objects, start_error, sizeof(start_error))) {
         syslog(LOG_ERR, "BACnet device not started: %s", start_error);
         return;
@@ -272,6 +294,10 @@ static cJSON *status_json(void) {
     cJSON_AddNumberToObject(device, "port", effective.port);
     cJSON_AddStringToObject(device, "model", identity.model);
     cJSON_AddStringToObject(device, "version", identity.app_version);
+    cJSON *bbmd = cJSON_AddObjectToObject(json, "bbmd");
+    cJSON_AddStringToObject(bbmd, "address", parameter_value("BBMDAddress"));
+    cJSON_AddNumberToObject(bbmd, "port", effective.bbmd_port);
+    cJSON_AddStringToObject(bbmd, "state", bacnet_device_bbmd_state());
     cJSON_AddItemToObject(json, "objects", bindings_status());
     return json;
 }
@@ -299,6 +325,7 @@ static gchar *url_decode(const char *value, gsize length) {
 
 static bool validate_setting(const char *name, const char *value, char *error, size_t error_size) {
     unsigned long number;
+    uint8_t address[4];
     if (g_strcmp0(name, "Enabled") == 0 && g_strcmp0(value, "yes") != 0 && g_strcmp0(value, "no") != 0)
         snprintf(error, error_size, "Enabled must be yes or no");
     else if (g_strcmp0(name, "DeviceInstance") == 0 && *value &&
@@ -306,6 +333,13 @@ static bool validate_setting(const char *name, const char *value, char *error, s
         snprintf(error, error_size, "DeviceInstance must be empty (automatic) or 0 to 4194302");
     else if (g_strcmp0(name, "UdpPort") == 0 && !parse_uint(value, 1024, 65535, &number))
         snprintf(error, error_size, "UdpPort must be 1024 to 65535");
+    else if (g_strcmp0(name, "BBMDAddress") == 0 && *value && !parse_host_ipv4(value, address))
+        snprintf(error, error_size, "BBMDAddress must be empty or an IPv4 address such as 10.0.0.5");
+    else if (g_strcmp0(name, "BBMDPort") == 0 && !parse_uint(value, 1, 65535, &number))
+        snprintf(error, error_size, "BBMDPort must be 1 to 65535");
+    else if (g_strcmp0(name, "BBMDLifetime") == 0 &&
+             !parse_uint(value, BBMD_LIFETIME_MIN, BBMD_LIFETIME_MAX, &number))
+        snprintf(error, error_size, "BBMDLifetime must be 30 to 65535 seconds");
     else if (g_strcmp0(name, "DeviceName") == 0 && strlen(value) > DEVICE_NAME_MAX_LEN)
         snprintf(error, error_size, "DeviceName is longer than 64 characters");
     else if ((g_strcmp0(name, "Location") == 0 || g_strcmp0(name, "Description") == 0) &&
@@ -559,6 +593,9 @@ int main(void) {
         return EXIT_FAILURE;
     }
     param_lines_watch(parameter_handle);
+    ensure_parameter("BBMDAddress", "string");
+    ensure_parameter("BBMDPort", "int:min=1,max=65535");
+    ensure_parameter("BBMDLifetime", "int:min=30,max=65535");
     for (gsize i = 0; i < G_N_ELEMENTS(parameters); i++) {
         load_parameter(&parameters[i]);
         if (!ax_parameter_register_callback(parameter_handle, parameters[i].name, on_parameter_changed, NULL,

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New **BBMD address** setting (with port and registration lifetime), for a BMS
+  on another subnet: the camera registers with that BBMD as a foreign device,
+  so the BMS can find it with Who-Is. Empty by default, which works as before.
+
 ## 0.1.4 - 2026-12-12
 
 - Update to upstream 1.8.0.

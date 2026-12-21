@@ -1,4 +1,5 @@
 #include "bacnet_device.h"
+#include "foreign_device.h"
 
 #include <glib-unix.h>
 #include <glib.h>
@@ -8,6 +9,7 @@
 
 #include "bacnet/apdu.h"
 #include "bacnet/bacdef.h"
+#include "bacnet/basic/bbmd/h_bbmd.h"
 #include "bacnet/basic/binding/address.h"
 #include "bacnet/basic/object/av.h"
 #include "bacnet/basic/object/bv.h"
@@ -53,12 +55,49 @@ static bool running;
 static gint64 last_second_us;
 static gint64 last_address_us;
 
+static ForeignDevice foreign_device;
+static BACNET_IP_ADDRESS bbmd;
+
+static void log_bbmd_state(ForeignDeviceState before) {
+    if (foreign_device.state != before)
+        syslog(foreign_device.state == FD_REFUSED || foreign_device.state == FD_NO_ANSWER ? LOG_WARNING : LOG_INFO,
+               "BBMD %u.%u.%u.%u:%u: %s", bbmd.address[0], bbmd.address[1], bbmd.address[2], bbmd.address[3],
+               bbmd.port, foreign_device_state_name(foreign_device.state));
+}
+
+static void bbmd_register_if_due(gint64 now) {
+    ForeignDeviceState before = foreign_device.state;
+    if (foreign_device_due(&foreign_device, now))
+        bvlc_register_with_bbmd(&bbmd, foreign_device.lifetime);
+    log_bbmd_state(before);
+}
+
+/* The library keeps the last BVLC-Result; take it after each packet. */
+static void take_bbmd_result(void) {
+    BACNET_IP_ADDRESS from = {0};
+    ForeignDeviceState before = foreign_device.state;
+    uint16_t code = bvlc_get_last_result();
+
+    if (code == BVLC_RESULT_INVALID)
+        return;
+    bvlc_last_result_address_get(&from);
+    bvlc_set_last_result(BVLC_RESULT_INVALID);
+    if (before == FD_OFF || bvlc_address_different(&from, &bbmd))
+        return;
+    foreign_device_result(&foreign_device, code, g_get_monotonic_time());
+    log_bbmd_state(before);
+    /* The BBMD passes broadcasts on only once registered: announce now. */
+    if (foreign_device.state == FD_REGISTERED && before != FD_REGISTERED)
+        Send_I_Am(&Handler_Transmit_Buffer[0]);
+}
+
 static gboolean on_readable(gint fd, GIOCondition condition, gpointer user_data) {
     (void)fd;
     (void)condition;
     (void)user_data;
     BACNET_ADDRESS source = {0};
     uint16_t length = datalink_receive(&source, rx_buffer, MAX_MPDU, 0);
+    take_bbmd_result();
     if (length)
         npdu_handler(&source, rx_buffer, length);
     return G_SOURCE_CONTINUE;
@@ -74,6 +113,7 @@ static gboolean on_tick(gpointer user_data) {
         last_second_us += (gint64)seconds * G_USEC_PER_SEC;
         dcc_timer_seconds(seconds);
         handler_cov_timer_seconds(seconds);
+        bbmd_register_if_due(now);
     }
     if (now - last_address_us >= 60 * G_USEC_PER_SEC) {
         address_cache_timer((uint16_t)((now - last_address_us) / G_USEC_PER_SEC));
@@ -196,7 +236,16 @@ bool bacnet_device_start(const DeviceSettings *settings, const ObjectsConfig *ob
     tick_source = g_timeout_add(TICK_MS, on_tick, NULL);
     running = true;
 
-    Send_I_Am(&Handler_Transmit_Buffer[0]);
+    memset(&foreign_device, 0, sizeof(foreign_device));
+    if (settings->bbmd_port) {
+        memcpy(bbmd.address, settings->bbmd_address, sizeof(settings->bbmd_address));
+        bbmd.port = settings->bbmd_port;
+        bvlc_set_last_result(BVLC_RESULT_INVALID);
+        foreign_device_start(&foreign_device, settings->bbmd_lifetime, last_second_us);
+        bbmd_register_if_due(last_second_us);
+    } else {
+        Send_I_Am(&Handler_Transmit_Buffer[0]);
+    }
     syslog(LOG_INFO, "BACnet device %u '%s' on UDP %u with %d objects", settings->instance, settings->name,
            settings->port, objects->count);
     return true;
@@ -210,9 +259,12 @@ void bacnet_device_stop(void) {
     if (tick_source)
         g_source_remove(tick_source);
     socket_watch = broadcast_watch = tick_source = 0;
-    if (running)
+    if (running) {
+        bvlc_delete_from_bbmd(); /* nothing is sent when not registered */
         datalink_cleanup();
+    }
     running = false;
+    memset(&foreign_device, 0, sizeof(foreign_device));
     handler_cov_init();
     Analog_Value_Cleanup();
     Binary_Value_Cleanup();
@@ -289,4 +341,8 @@ void bacnet_device_address(char *out, size_t out_size) {
     }
     snprintf(out, out_size, "%u.%u.%u.%u", address.address[0], address.address[1], address.address[2],
              address.address[3]);
+}
+
+const char *bacnet_device_bbmd_state(void) {
+    return foreign_device_state_name(foreign_device.state);
 }
