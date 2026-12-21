@@ -81,6 +81,17 @@ static void test_off_and_lifetime(void) {
     CHECK(fd.lifetime == BBMD_LIFETIME_MIN);
 }
 
+/* A BBMD that forgot the device without a word hears from it in 5 minutes. */
+static void test_long_lifetime_renews_every_5_minutes(void) {
+    ForeignDevice fd;
+    foreign_device_start(&fd, 65535, 0);
+    CHECK(foreign_device_due(&fd, 0));
+    foreign_device_result(&fd, 0x0000, 1 * S);
+    CHECK(!foreign_device_due(&fd, 300 * S));
+    CHECK(foreign_device_due(&fd, 301 * S));
+    CHECK(fd.lifetime == 65535);
+}
+
 static void test_addresses(void) {
     static const char *const bad[] = {
         "",          "bbmd.example.com", "10.0.0",    "10.0.0.256",      "0.0.0.0",
@@ -97,6 +108,7 @@ int main(void) {
     test_no_answer();
     test_refused_and_lost();
     test_off_and_lifetime();
+    test_long_lifetime_renews_every_5_minutes();
     test_addresses();
     if (!failures)
         puts("foreign device tests passed");

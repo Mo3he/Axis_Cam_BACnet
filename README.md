@@ -67,7 +67,7 @@ until it is turned on.
 | UDP port | 47808 | BACnet/IP port, 1024 to 65535. |
 | BBMD address | empty | IPv4 address of a BBMD to register with, for a [BMS on another subnet](#bms-on-another-subnet). |
 | BBMD port | 47808 | UDP port of the BBMD. |
-| Registration lifetime | 300 | Seconds the registration is valid, 30 to 65535. Renewed at half this time. |
+| Registration lifetime | 300 | Seconds the registration is valid, 30 to 65535. Renewed at half this time, and at least every 5 minutes. |
 | Location, Description | empty | Shown in the Device object. |
 
 Model_Name, Serial_Number and Firmware_Revision come from the camera, and
@@ -83,7 +83,11 @@ and the BBMD passes broadcasts both ways, so the BMS can find the camera.
 - The BBMD must accept foreign devices, and UDP must be open both ways between
   the camera, the BBMD and the BMS.
 - **Status** on the settings page shows `registered`, `refused` or `no answer`.
-  The app keeps trying, and registers again if the BBMD restarts.
+  The app keeps trying.
+- After a restart, a BBMD has forgotten the camera, and the BMS can't find it
+  until the camera registers again. That happens at the next renewal (2.5
+  minutes with the default lifetime, never more than 5), or at once when the
+  camera sends a broadcast. A shorter lifetime makes it faster.
 - While a BBMD address is set, the camera sends its broadcasts, such as the
   answer to Who-Is, only to the BBMD. A BMS on the camera's own subnet then
   finds it only if that BBMD also covers the subnet, so leave the field empty

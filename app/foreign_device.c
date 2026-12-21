@@ -6,6 +6,9 @@
 #define SECOND_US INT64_C(1000000)
 #define ANSWER_TIMEOUT_US (10 * SECOND_US)
 #define REFUSED_RETRY_US (60 * SECOND_US)
+/* A restarted BBMD forgets the device and says so only when the device
+ * broadcasts, so this is how long the device can stay unreachable. */
+#define RENEW_MAX_US (300 * SECOND_US)
 
 /* BVLC result codes (Annex J.2.1). */
 #define RESULT_SUCCESS 0x0000
@@ -40,7 +43,8 @@ void foreign_device_result(ForeignDevice *fd, uint16_t code, int64_t now_us) {
         fd->waiting = false;
         fd->state = FD_REGISTERED;
         /* Half the lifetime leaves room to repeat a lost registration. */
-        fd->next_us = now_us + fd->lifetime * SECOND_US / 2;
+        int64_t renew_us = fd->lifetime * SECOND_US / 2;
+        fd->next_us = now_us + (renew_us < RENEW_MAX_US ? renew_us : RENEW_MAX_US);
         fd->expires_us = now_us + fd->lifetime * SECOND_US;
     } else if (code == RESULT_REGISTER_NAK) {
         fd->waiting = false;
