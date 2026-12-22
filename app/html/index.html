@@ -459,7 +459,7 @@
         try {
           await api("settings", {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "X-BACnet-Action": "save" },
             body,
           });
           setMsg("device-msg", "Saved. The device restarts with the new settings.");
@@ -564,7 +564,7 @@
       async function saveObjects(list) {
         await api("objects", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-BACnet-Action": "save" },
           body: JSON.stringify({ objects: list }),
         });
         objects = list;
