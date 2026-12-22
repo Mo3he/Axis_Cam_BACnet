@@ -48,6 +48,21 @@
           "type": "int:min=1024,max=65535"
         },
         {
+          "name": "BBMDAddress",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "BBMDPort",
+          "default": "47808",
+          "type": "int:min=1,max=65535"
+        },
+        {
+          "name": "BBMDLifetime",
+          "default": "300",
+          "type": "int:min=30,max=65535"
+        },
+        {
           "name": "Location",
           "default": "",
           "type": "string"

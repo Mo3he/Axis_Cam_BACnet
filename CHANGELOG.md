@@ -9,6 +9,9 @@
   The camera's own API can still be misused this way, which Axis
   [can't change](https://www.axis.com/files/faq/Advisory_Cross-Site_Request_Forgery.pdf):
   don't open other websites while logged in as an administrator.
+- New **BBMD address** setting (with port and registration lifetime), for a BMS
+  on another subnet: the camera registers with that BBMD as a foreign device,
+  so the BMS can find it with Who-Is. Empty by default, which works as before.
 
 ## 0.1.4 - 2026-12-12
 

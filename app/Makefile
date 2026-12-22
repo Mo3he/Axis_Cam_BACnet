@@ -1,10 +1,10 @@
 PROG = BACnet_Server
-SRCS = main.c bacnet_device.c bindings.c objects_config.c cJSON.c param_lines.c
+SRCS = main.c bacnet_device.c foreign_device.c bindings.c objects_config.c cJSON.c param_lines.c
 PKGS = axparameter axevent glib-2.0 gio-2.0 libcurl
 
 BACNET_STACK ?= /opt/bacnet-stack
 # Must match the defines the library was built with (Dockerfile).
-BACNET_DEFINES = -DBACDL_BIP=1 -DBBMD_ENABLED=0 -DWEAK_FUNC=
+BACNET_DEFINES = -DBACDL_BIP=1 -DBBMD_ENABLED=0 -DBBMD_CLIENT_ENABLED=1 -DWEAK_FUNC=
 
 CFLAGS += -Wall -Wextra -Werror $(shell pkg-config --cflags $(PKGS))
 CFLAGS += -I$(BACNET_STACK)/src $(BACNET_DEFINES)

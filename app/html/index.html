@@ -269,6 +269,23 @@
               <div class="hint">47808 (0xBAC0) is the BACnet/IP default.</div>
             </label>
             <label>
+              <span>BBMD address</span>
+              <input type="text" id="BBMDAddress" maxlength="15" placeholder="none" />
+              <div class="hint">
+                Only when the BMS is on another subnet: the IPv4 address of its BBMD. The device then registers there as
+                a foreign device, and is no longer found by Who-Is from its own subnet unless the BBMD covers it.
+              </div>
+            </label>
+            <label>
+              <span>BBMD port</span>
+              <input type="number" id="BBMDPort" min="1" max="65535" />
+            </label>
+            <label>
+              <span>Registration lifetime (seconds)</span>
+              <input type="number" id="BBMDLifetime" min="30" max="65535" />
+              <div class="hint">The device renews its registration at half this time, and at least every 5 minutes.</div>
+            </label>
+            <label>
               <span>Location</span>
               <input type="text" id="Location" maxlength="64" />
             </label>
@@ -403,6 +420,10 @@
       const WSTOP = "http://docs.oasis-open.org/wsn/t-1";
       const AEV = "http://www.axis.com/vapix/ws/event1";
 
+      const FIELDS = [
+        "DeviceInstance", "DeviceName", "UdpPort", "Location", "Description", "BBMDAddress", "BBMDPort", "BBMDLifetime",
+      ];
+
       let objects = [];
       let events = [];
       let editing = -1;
@@ -440,7 +461,7 @@
       async function loadDevice() {
         const s = await api("settings");
         $("Enabled").checked = s.Enabled === "yes";
-        for (const name of ["DeviceInstance", "DeviceName", "UdpPort", "Location", "Description"]) {
+        for (const name of FIELDS) {
           $(name).value = s[name] || "";
         }
         $("DeviceInstance").placeholder = `automatic (${s.effective.DeviceInstance})`;
@@ -450,10 +471,12 @@
       $("device-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const values = { Enabled: $("Enabled").checked ? "yes" : "no" };
-        for (const name of ["DeviceInstance", "DeviceName", "UdpPort", "Location", "Description"]) {
+        for (const name of FIELDS) {
           values[name] = $(name).value.trim();
         }
         if (!values.UdpPort) values.UdpPort = "47808";
+        if (!values.BBMDPort) values.BBMDPort = "47808";
+        if (!values.BBMDLifetime) values.BBMDLifetime = "300";
         const body = new URLSearchParams(values).toString();
         setMsg("device-msg", "Saving...");
         try {
@@ -488,6 +511,9 @@
           ["Address", d.address ? `${d.address}:${d.port}` : `UDP ${d.port}`],
           ["Version", d.version],
         ];
+        if (status.bbmd.state !== "off") {
+          fields.push(["BBMD", `${status.bbmd.address}:${status.bbmd.port}, ${status.bbmd.state}`]);
+        }
         for (const [label, value] of fields) {
           const item = el("div");
           item.append(el("span", label), el("div", String(value)));
