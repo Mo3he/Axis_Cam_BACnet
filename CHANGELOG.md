@@ -12,6 +12,9 @@
 - New **BBMD address** setting (with port and registration lifetime), for a BMS
   on another subnet: the camera registers with that BBMD as a foreign device,
   so the BMS can find it with Who-Is. Empty by default, which works as before.
+- A setting changed through the camera's own API (`param.cgi`) in the moment the
+  app starts is now used about 5 seconds later. Before, the app could miss it
+  and work with the old value until its next restart.
 
 ## 0.1.4 - 2026-12-12
 
