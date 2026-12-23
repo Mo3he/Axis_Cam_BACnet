@@ -604,6 +604,14 @@ int main(void) {
     GError *error = NULL;
 
     openlog(APP_NAME, LOG_PID, LOG_USER);
+
+    /* First, before a library installs GLib's signal handler: a stop that arrives
+     * while the app starts (AXIS OS restarts it right after an install) waits for
+     * the main loop. Added later, it was lost, and AXIS OS killed the app after 90 s. */
+    main_loop = g_main_loop_new(NULL, FALSE);
+    g_unix_signal_add(SIGTERM, on_terminate, NULL);
+    g_unix_signal_add(SIGINT, on_terminate, NULL);
+
     parameter_handle = ax_parameter_new(APP_NAME, &error);
     if (!parameter_handle) {
         syslog(LOG_ERR, "ax_parameter_new failed: %s", error ? error->message : "unknown error");
@@ -625,18 +633,16 @@ int main(void) {
     load_revision();
     load_objects(&active_objects);
 
-    main_loop = g_main_loop_new(NULL, FALSE);
-    g_unix_signal_add(SIGTERM, on_terminate, NULL);
-    g_unix_signal_add(SIGINT, on_terminate, NULL);
-
     bindings_init();
     start_api_server();
     start_device();
     syslog(LOG_INFO, "%s %s started", APP_NAME, identity.app_version);
     g_main_loop_run(main_loop);
 
-    stop_device();
-    bindings_cleanup();
+    /* No bindings_stop() and no ax_event_handler_free(): with the main loop
+     * stopped they wait for an answer that never comes, until AXIS OS kills the
+     * app (15 to 90 s). The process ends anyway, and its subscriptions with it. */
+    bacnet_device_stop();
     for (gsize i = 0; i < G_N_ELEMENTS(parameters); i++)
         g_free(parameters[i].value);
     ax_parameter_free(parameter_handle);

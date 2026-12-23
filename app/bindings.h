@@ -17,6 +17,5 @@ void bindings_start(const ObjectsConfig *objects);
 void bindings_stop(void);
 /* Per-object status for the settings page. */
 cJSON *bindings_status(void);
-void bindings_cleanup(void);
 
 #endif
