@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- An object for an AXIS Object Analytics occupancy scenario with a negative ID got
+  no value at the start, only at the next change of the count. Cameras used with
+  AXIS Camera Station can have scenarios with such IDs.
+- The log now says why there is no count at the start: Object Analytics did not
+  answer (with the HTTP status), or has no count for that scenario.
+
 ## 0.1.5 - 2026-12-22
 
 - Changes to the app; still upstream 1.8.0.
