@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.6 - 2026-12-28
 
+- Changes to the app; still upstream 1.8.0.
 - An object for an AXIS Object Analytics occupancy scenario with a negative ID got
   no value at the start, only at the next change of the count. Cameras used with
   AXIS Camera Station can have scenarios with such IDs.
